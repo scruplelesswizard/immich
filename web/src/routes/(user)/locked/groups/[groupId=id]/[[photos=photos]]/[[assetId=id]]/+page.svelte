@@ -20,7 +20,7 @@
   import { getLockedGroupActions } from '#lib/services/locked-group.service.ts';
   import { getUserActions } from '#lib/services/user.service.ts';
   import { AssetVisibility } from '@immich/sdk';
-  import { mdiDotsVertical } from '@mdi/js';
+  import { mdiDotsVertical, mdiLockOutline } from '@mdi/js';
   import { t } from 'svelte-i18n';
   import type { PageData } from './$types';
 
@@ -34,6 +34,11 @@
   const options = $derived({ visibility: AssetVisibility.Locked, lockedGroupId: data.groupId });
 
   const group = $derived(lockedGroupManager.get(data.groupId));
+
+  const breadcrumbs = $derived([
+    { title: $t('locked_folder'), href: Route.locked(), icon: mdiLockOutline },
+    { title: group?.name ?? data.meta.title },
+  ]);
 
   const { LockSession } = $derived(getUserActions($t));
   const groupActions = $derived(
@@ -60,6 +65,7 @@
 
 <UserPageLayout
   title={group?.name ?? data.meta.title}
+  {breadcrumbs}
   actions={groupActions ? [groupActions.Rename, groupActions.Delete, LockSession] : [LockSession]}
   hideNavbar={assetMultiSelectManager.selectionActive}
   scrollbar={false}
