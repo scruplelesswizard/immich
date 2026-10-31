@@ -1,3 +1,4 @@
+import { lockedGroupManager } from '#lib/managers/locked-group-manager.svelte.ts';
 import { getAuthStatusQuery } from '#lib/queries/auth.query.ts';
 import { queryClient } from '#lib/queries/client.ts';
 import { Route } from '#lib/route.ts';
@@ -13,6 +14,8 @@ export const load = (async ({ url }) => {
   if (!isElevated || !pinCode) {
     redirect(307, Route.pinPrompt({ continue: url.pathname + url.search }));
   }
+
+  await lockedGroupManager.refresh();
 
   const $t = await getFormatter();
 
