@@ -34,6 +34,6 @@
   {onSubmit}
 >
   <Field label={$t('name')}>
-    <Input bind:value={name} maxlength={100} />
+    <Input autofocus bind:value={name} maxlength={100} />
   </Field>
 </FormModal>
