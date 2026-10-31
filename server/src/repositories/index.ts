@@ -24,6 +24,7 @@ import { IntegrityRepository } from 'src/repositories/integrity.repository.js';
 import { JobRepository } from 'src/repositories/job.repository.js';
 import { LibraryRepository } from 'src/repositories/library.repository.js';
 import { LockRepository } from 'src/repositories/lock.repository.js';
+import { LockedGroupRepository } from 'src/repositories/locked-group.repository.js';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
 import { MachineLearningRepository } from 'src/repositories/machine-learning.repository.js';
 import { MapRepository } from 'src/repositories/map.repository.js';
@@ -88,6 +89,7 @@ export const repositories = [
   JobRepository,
   LibraryRepository,
   LockRepository,
+  LockedGroupRepository,
   LoggingRepository,
   MachineLearningRepository,
   MapRepository,
