@@ -85,29 +85,32 @@
           {/if}
         </div>
 
-        {@render buttons?.()}
+        <div class="flex items-center">
+          {@render buttons?.()}
 
-        {#if enabledActions.length > 0}
-          <div class="hidden md:block">
-            <HStack gap={0}>
-              {#each enabledActions as action, i (i)}
-                <Button
-                  variant="ghost"
-                  size="small"
-                  color={action.color ?? 'secondary'}
-                  leadingIcon={action.icon}
-                  {...getLinkProps(action)}
-                  onclick={(event: MouseEvent) => action.onAction?.({ event, action })}
-                  title={action.data?.title}
-                >
-                  {action.title}
-                </Button>
-              {/each}
-            </HStack>
-          </div>
+          {#if enabledActions.length > 0}
+            <div class="hidden md:block">
+              <HStack gap={0}>
+                {#each enabledActions as action, i (i)}
+                  <Button
+                    variant="ghost"
+                    size="small"
+                    color={action.color ?? 'secondary'}
+                    leadingIcon={action.icon}
+                    {...getLinkProps(action)}
+                    onclick={(event: MouseEvent) => action.onAction?.({ event, action })}
+                    title={action.data?.title}
+                  >
+                    {action.title}
+                  </Button>
+                {/each}
+              </HStack>
+            </div>
 
-          <ContextMenuButton aria-label={$t('open')} items={actions} class="md:hidden" />
-        {/if}
+
+            <ContextMenuButton aria-label={$t('open')} items={actions} class="md:hidden" />
+          {/if}
+        </div>
       </div>
     {/if}
   </main>

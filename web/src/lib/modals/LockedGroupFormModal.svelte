@@ -13,7 +13,22 @@
   let { group, onClose }: Props = $props();
 
   let name = $state(group?.name ?? '');
+  let input = $state<HTMLInputElement | null>(null);
   const disabled = $derived(name.trim().length === 0);
+
+  const keepFocusOnName = (event: Event) => {
+    event.preventDefault();
+    input?.focus();
+  };
+
+  $effect(() => {
+    if (!input) {
+      return;
+    }
+    input.focus();
+    const timer = setTimeout(() => input?.focus(), 50);
+    return () => clearTimeout(timer);
+  });
 
   const onSubmit = async () => {
     const trimmed = name.trim();
@@ -31,9 +46,10 @@
   icon={mdiFolderLockOutline}
   {disabled}
   {onClose}
+  onOpenAutoFocus={keepFocusOnName}
   {onSubmit}
 >
   <Field label={$t('name')}>
-    <Input autofocus bind:value={name} maxlength={100} />
+    <Input bind:ref={input} bind:value={name} maxlength={100} />
   </Field>
 </FormModal>

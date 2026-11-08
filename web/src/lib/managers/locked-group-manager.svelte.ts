@@ -1,7 +1,17 @@
 import { getLockedGroups, type LockedGroupResponseDto } from '@immich/sdk';
+import { PersistedLocalStorage } from '#lib/utils/persisted.ts';
 
 class LockedGroupManager {
   groups = $state<LockedGroupResponseDto[]>([]);
+  #ungroupedOnly = new PersistedLocalStorage<boolean>('locked-ungrouped-only', false);
+
+  get ungroupedOnly() {
+    return this.#ungroupedOnly.current;
+  }
+
+  set ungroupedOnly(value: boolean) {
+    this.#ungroupedOnly.current = value;
+  }
 
   async refresh() {
     this.groups = await getLockedGroups();
