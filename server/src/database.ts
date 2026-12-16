@@ -114,6 +114,13 @@ export type Passkey = {
   usedAt: Date | null;
 };
 
+export type LockedGroup = {
+  id: string;
+  name: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
 export type Tag = {
   id: string;
   value: string;
@@ -414,7 +421,7 @@ export const columns = {
   ],
   authUser: ['user.id', 'user.name', 'user.email', 'user.isAdmin', 'user.quotaUsageInBytes', 'user.quotaSizeInBytes'],
   authApiKey: ['api_key.id', 'api_key.permissions'],
-  authSession: ['session.id', 'session.updatedAt', 'session.pinExpiresAt', 'session.appVersion'],
+  authSession: ['session.id', 'session.parentId', 'session.updatedAt', 'session.pinExpiresAt', 'session.appVersion'],
   user: userColumns,
   user2: user2Columns,
   userPrefix: [
@@ -440,6 +447,7 @@ export const columns = {
     'quotaSizeInBytes',
     'quotaUsageInBytes',
   ],
+  lockedGroup: ['locked_group.id', 'locked_group.name', 'locked_group.createdAt', 'locked_group.updatedAt'],
   tag: ['tag.id', 'tag.value', 'tag.createdAt', 'tag.updatedAt', 'tag.color', 'tag.parentId'],
   apiKey: ['id', 'name', 'userId', 'createdAt', 'updatedAt', 'permissions'],
   passkey: ['id', 'name', 'userId', 'credentialId', 'transports', 'createdAt', 'updatedAt', 'usedAt'],

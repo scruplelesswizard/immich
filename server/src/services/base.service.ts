@@ -33,6 +33,7 @@ import { IntegrityRepository } from 'src/repositories/integrity.repository.js';
 import { JobRepository } from 'src/repositories/job.repository.js';
 import { LibraryRepository } from 'src/repositories/library.repository.js';
 import { LockRepository } from 'src/repositories/lock.repository.js';
+import { LockedGroupRepository } from 'src/repositories/locked-group.repository.js';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
 import { MachineLearningRepository } from 'src/repositories/machine-learning.repository.js';
 import { MapRepository } from 'src/repositories/map.repository.js';
@@ -111,6 +112,7 @@ export const BASE_SERVICE_DEPENDENCIES = [
   JobRepository,
   LibraryRepository,
   LockRepository,
+  LockedGroupRepository,
   MachineLearningRepository,
   MapRepository,
   MediaRepository,
@@ -181,6 +183,7 @@ export class BaseService {
     protected jobRepository: JobRepository,
     protected libraryRepository: LibraryRepository,
     protected lockRepository: LockRepository,
+    protected lockedGroupRepository: LockedGroupRepository,
     protected machineLearningRepository: MachineLearningRepository,
     protected mapRepository: MapRepository,
     protected mediaRepository: MediaRepository,
@@ -260,6 +263,7 @@ export class BaseService {
       ctx.jobRepository,
       ctx.libraryRepository,
       ctx.lockRepository,
+      ctx.lockedGroupRepository,
       ctx.machineLearningRepository,
       ctx.mapRepository,
       ctx.mediaRepository,

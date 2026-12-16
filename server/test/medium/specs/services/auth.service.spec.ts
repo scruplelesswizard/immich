@@ -1,7 +1,8 @@
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { hash } from 'bcrypt';
 import { Kysely } from 'kysely';
-import { AuthType } from 'src/enum.js';
+import { DateTime } from 'luxon';
+import { AssetVisibility, AuthType, Permission } from 'src/enum.js';
 import { AccessRepository } from 'src/repositories/access.repository.js';
 import { AuthChallengeRepository } from 'src/repositories/auth-challenge.repository.js';
 import { ClusterGroupRepository } from 'src/repositories/cluster-group.repository.js';
@@ -18,6 +19,7 @@ import { TelemetryRepository } from 'src/repositories/telemetry.repository.js';
 import { UserRepository } from 'src/repositories/user.repository.js';
 import { DB } from 'src/schema/index.js';
 import { AuthService } from 'src/services/auth.service.js';
+import { checkAccess } from 'src/utils/access.js';
 import { mediumFactory, newMediumService } from 'test/medium.factory.js';
 import { factory } from 'test/small.factory.js';
 import { getKyselyDB } from 'test/utils.js';
@@ -42,6 +44,46 @@ const setup = (db?: Kysely<DB>) => {
   });
 };
 
+const inFuture = () => DateTime.now().plus({ minutes: 10 }).toJSDate();
+const inPast = () => DateTime.now().minus({ minutes: 1 }).toJSDate();
+
+const setupChild = async (parent: { pinExpiresAt: Date | null; expiresAt?: Date }) => {
+  const { sut, ctx } = setup();
+  const crypto = ctx.get(CryptoRepository);
+  const { user } = await ctx.newUser();
+  const { asset } = await ctx.newAsset({ ownerId: user.id, visibility: AssetVisibility.Locked });
+  const { session } = await ctx.newSession({ userId: user.id, ...parent });
+  const token = crypto.randomBytesAsText(32);
+  await ctx.newSession({
+    userId: user.id,
+    parentId: session.id,
+    token: crypto.hashSha256(token),
+    expiresAt: inFuture(),
+  });
+
+  const canViewLockedAsset = async (inheritElevatedPermission?: true) => {
+    const auth = await sut.authenticate({
+      headers: {},
+      queryParams: { sessionKey: token },
+      metadata: {
+        adminRoute: false,
+        sharedLinkRoute: false,
+        inheritElevatedPermission,
+        permission: Permission.AssetView,
+        uri: 'test',
+      },
+    });
+    const allowed = await checkAccess(ctx.get(AccessRepository), {
+      auth,
+      permission: Permission.AssetView,
+      ids: [asset.id],
+    });
+    return allowed.has(asset.id);
+  };
+
+  return { ctx, session, canViewLockedAsset };
+};
+
 beforeAll(async () => {
   defaultDatabase = await getKyselyDB();
 });
@@ -61,6 +103,40 @@ describe(AuthService.name, () => {
           isAdmin: true,
         }),
       );
+    });
+  });
+
+  describe('child sessions', () => {
+    it('should view a locked asset while the parent session is unlocked', async () => {
+      const { canViewLockedAsset } = await setupChild({ pinExpiresAt: inFuture() });
+      await expect(canViewLockedAsset(true)).resolves.toBe(true);
+    });
+
+    it('should not inherit elevated permission on routes that do not allow it', async () => {
+      const { canViewLockedAsset } = await setupChild({ pinExpiresAt: inFuture() });
+      await expect(canViewLockedAsset()).resolves.toBe(false);
+    });
+
+    it('should not view a locked asset if the parent session was never unlocked', async () => {
+      const { canViewLockedAsset } = await setupChild({ pinExpiresAt: null });
+      await expect(canViewLockedAsset(true)).resolves.toBe(false);
+    });
+
+    it('should not view a locked asset if the parent pin has expired', async () => {
+      const { canViewLockedAsset } = await setupChild({ pinExpiresAt: inPast() });
+      await expect(canViewLockedAsset(true)).resolves.toBe(false);
+    });
+
+    it('should not view a locked asset if the parent session has expired', async () => {
+      const { canViewLockedAsset } = await setupChild({ pinExpiresAt: inFuture(), expiresAt: inPast() });
+      await expect(canViewLockedAsset(true)).resolves.toBe(false);
+    });
+
+    it('should revoke access as soon as the parent session is locked', async () => {
+      const { ctx, session, canViewLockedAsset } = await setupChild({ pinExpiresAt: inFuture() });
+      await expect(canViewLockedAsset(true)).resolves.toBe(true);
+      await ctx.get(SessionRepository).update(session.id, { pinExpiresAt: null });
+      await expect(canViewLockedAsset(true)).resolves.toBe(false);
     });
   });
 

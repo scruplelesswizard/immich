@@ -374,6 +374,7 @@ describe(AuthService.name, () => {
       const session = SessionFactory.create();
       const sessionWithToken = {
         id: session.id,
+        parentId: null,
         updatedAt: session.updatedAt,
         user: UserFactory.create(),
         pinExpiresAt: null,
@@ -542,6 +543,7 @@ describe(AuthService.name, () => {
       const session = SessionFactory.create();
       const sessionWithToken = {
         id: session.id,
+        parentId: null,
         updatedAt: session.updatedAt,
         user: UserFactory.create(),
         pinExpiresAt: null,
@@ -575,6 +577,7 @@ describe(AuthService.name, () => {
         const session = SessionFactory.create();
         mocks.session.getByToken.mockResolvedValue({
           id: session.id,
+          parentId: null,
           updatedAt: session.updatedAt,
           user: UserFactory.create(),
           pinExpiresAt: null,
@@ -644,6 +647,7 @@ describe(AuthService.name, () => {
       const session = SessionFactory.create();
       const sessionWithToken = {
         id: session.id,
+        parentId: null,
         updatedAt: session.updatedAt,
         user: UserFactory.create(),
         isPendingSyncReset: false,
@@ -667,6 +671,7 @@ describe(AuthService.name, () => {
       const session = SessionFactory.create({ updatedAt: DateTime.now().minus({ hours: 2 }).toJSDate() });
       const sessionWithToken = {
         id: session.id,
+        parentId: null,
         updatedAt: session.updatedAt,
         user: UserFactory.create(),
         isPendingSyncReset: false,

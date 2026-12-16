@@ -56,6 +56,7 @@ export type ValidateRequest = {
     adminRoute: boolean;
     /** `false` explicitly means no permission is required, which otherwise defaults to `all` */
     permission?: Permission | false;
+    inheritElevatedPermission?: true;
     uri: string;
     method?: string;
   };
@@ -258,7 +259,7 @@ export class AuthService extends BaseService {
 
   async authenticate({ headers, queryParams, metadata }: ValidateRequest): Promise<AuthDto> {
     const { adminRoute, sharedLinkRoute, uri, method } = metadata;
-    const authDto = await this.validate({ headers, queryParams, method });
+    const authDto = await this.validate({ headers, queryParams, method }, metadata.inheritElevatedPermission);
     const requestedPermission = metadata.permission ?? Permission.All;
 
     if (!authDto.user.isAdmin && adminRoute) {
@@ -282,11 +283,10 @@ export class AuthService extends BaseService {
     return authDto;
   }
 
-  private async validate({
-    headers,
-    queryParams,
-    method,
-  }: Omit<ValidateRequest, 'metadata'> & { method?: string }): Promise<AuthDto> {
+  private async validate(
+    { headers, queryParams, method }: Omit<ValidateRequest, 'metadata'> & { method?: string },
+    inheritElevatedPermission?: true,
+  ): Promise<AuthDto> {
     const shareKey = (headers[ImmichHeader.SharedLinkKey] || queryParams[ImmichQuery.SharedLinkKey]) as string;
     const shareSlug = (headers[ImmichHeader.SharedLinkSlug] || queryParams[ImmichQuery.SharedLinkSlug]) as string;
     const explicitSession = (headers[ImmichHeader.UserToken] ||
@@ -312,7 +312,7 @@ export class AuthService extends BaseService {
         throw new ForbiddenException('Cross-origin request blocked');
       }
 
-      return this.validateSession(session, headers, !!explicitSession);
+      return this.validateSession(session, headers, !!explicitSession, inheritElevatedPermission);
     }
 
     if (apiKey) {
@@ -607,7 +607,12 @@ export class AuthService extends BaseService {
     return this.cryptoRepository.compareBcrypt(inputSecret, existingHash);
   }
 
-  private async validateSession(token: string, headers: IncomingHttpHeaders, explicit: boolean): Promise<AuthDto> {
+  private async validateSession(
+    token: string,
+    headers: IncomingHttpHeaders,
+    explicit: boolean,
+    inheritElevatedPermission?: true,
+  ): Promise<AuthDto> {
     const hashed = this.cryptoRepository.hashSha256(token);
     const session = await this.sessionRepository.getByToken(hashed);
     if (session?.user) {
@@ -625,18 +630,9 @@ export class AuthService extends BaseService {
         });
       }
 
-      // Pin check
-      let hasElevatedPermission = false;
-
-      if (session.pinExpiresAt) {
-        const pinExpiresAt = DateTime.fromJSDate(session.pinExpiresAt);
-        hasElevatedPermission = pinExpiresAt > now;
-
-        if (hasElevatedPermission && now.plus({ minutes: 5 }) > pinExpiresAt) {
-          await this.sessionRepository.update(session.id, {
-            pinExpiresAt: DateTime.now().plus({ minutes: 5 }).toJSDate(),
-          });
-        }
+      let hasElevatedPermission = await this.checkPinExpiration(session);
+      if (!hasElevatedPermission && inheritElevatedPermission && session.parentId) {
+        hasElevatedPermission = await this.checkParentPinExpiration(session.parentId);
       }
 
       return {
@@ -650,6 +646,33 @@ export class AuthService extends BaseService {
     }
 
     throw new UnauthorizedException('Invalid user token');
+  }
+
+  private async checkParentPinExpiration(parentId: string): Promise<boolean> {
+    const parent = await this.sessionRepository.get(parentId);
+    if (!parent || (parent.expiresAt && parent.expiresAt <= new Date())) {
+      return false;
+    }
+
+    return this.checkPinExpiration(parent);
+  }
+
+  private async checkPinExpiration({ id, pinExpiresAt }: { id: string; pinExpiresAt: Date | null }): Promise<boolean> {
+    if (!pinExpiresAt) {
+      return false;
+    }
+
+    const now = DateTime.now();
+    const expiresAt = DateTime.fromJSDate(pinExpiresAt);
+    if (expiresAt <= now) {
+      return false;
+    }
+
+    if (now.plus({ minutes: 5 }) > expiresAt) {
+      await this.sessionRepository.update(id, { pinExpiresAt: now.plus({ minutes: 5 }).toJSDate() });
+    }
+
+    return true;
   }
 
   async unlockSession(auth: AuthDto, dto: SessionUnlockDto): Promise<void> {

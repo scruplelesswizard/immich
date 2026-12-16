@@ -8,7 +8,7 @@
   import type { HeaderButtonActionItem } from '#lib/types.ts';
   import { getLinkProps } from '#lib/utils.ts';
   import { openFileUploadDialog } from '#lib/utils/file-uploader.ts';
-  import { Button, ContextMenuButton, HStack, isMenuItemType, type MenuItemType } from '@immich/ui';
+  import { Breadcrumbs, Button, ContextMenuButton, HStack, isMenuItemType, type MenuItemType } from '@immich/ui';
   import type { Snippet } from 'svelte';
   import { t } from 'svelte-i18n';
 
@@ -16,6 +16,7 @@
     hideNavbar?: boolean;
     title?: string | undefined;
     description?: string | undefined;
+    breadcrumbs?: Array<{ title: string; href?: string; icon?: string }>;
     scrollbar?: boolean;
     actions?: Array<HeaderButtonActionItem | MenuItemType>;
     sidebar?: Snippet;
@@ -27,6 +28,7 @@
     hideNavbar = false,
     title = undefined,
     description = undefined,
+    breadcrumbs = undefined,
     scrollbar = true,
     actions = [],
     sidebar,
@@ -71,7 +73,11 @@
     {#if title || buttons}
       <div class="absolute flex h-16 w-full place-items-center justify-between border-b p-2 text-dark">
         <div class="flex items-center gap-2">
-          {#if title}
+          {#if breadcrumbs}
+            <div class="pe-8 outline-none" tabindex="-1" id={headerId}>
+              <Breadcrumbs items={breadcrumbs} class="[&_a]:text-primary" />
+            </div>
+          {:else if title}
             <div class="pe-8 outline-none" tabindex="-1" id={headerId}>{title}</div>
           {/if}
           {#if description}
@@ -79,29 +85,31 @@
           {/if}
         </div>
 
-        {@render buttons?.()}
+        <div class="flex items-center">
+          {@render buttons?.()}
 
-        {#if enabledActions.length > 0}
-          <div class="hidden md:block">
-            <HStack gap={0}>
-              {#each enabledActions as action, i (i)}
-                <Button
-                  variant="ghost"
-                  size="small"
-                  color={action.color ?? 'secondary'}
-                  leadingIcon={action.icon}
-                  {...getLinkProps(action)}
-                  onclick={(event: MouseEvent) => action.onAction?.({ event, action })}
-                  title={action.data?.title}
-                >
-                  {action.title}
-                </Button>
-              {/each}
-            </HStack>
-          </div>
+          {#if enabledActions.length > 0}
+            <div class="hidden md:block">
+              <HStack gap={0}>
+                {#each enabledActions as action, i (i)}
+                  <Button
+                    variant="ghost"
+                    size="small"
+                    color={action.color ?? 'secondary'}
+                    leadingIcon={action.icon}
+                    {...getLinkProps(action)}
+                    onclick={(event: MouseEvent) => action.onAction?.({ event, action })}
+                    title={action.data?.title}
+                  >
+                    {action.title}
+                  </Button>
+                {/each}
+              </HStack>
+            </div>
 
-          <ContextMenuButton aria-label={$t('open')} items={actions} class="md:hidden" />
-        {/if}
+            <ContextMenuButton aria-label={$t('open')} items={actions} class="md:hidden" />
+          {/if}
+        </div>
       </div>
     {/if}
   </main>
