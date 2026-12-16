@@ -91,7 +91,7 @@ export class AssetMediaController {
 
   @Get(':id/original')
   @FileResponse()
-  @Authenticated({ permission: Permission.AssetDownload, sharedLink: true })
+  @Authenticated({ permission: Permission.AssetDownload, sharedLink: true, inheritElevatedPermission: true })
   @CrossOriginResource()
   @Endpoint({
     summary: 'Download original asset',
@@ -110,7 +110,7 @@ export class AssetMediaController {
 
   @Get(':id/thumbnail')
   @FileResponse()
-  @Authenticated({ permission: Permission.AssetView, sharedLink: true })
+  @Authenticated({ permission: Permission.AssetView, sharedLink: true, inheritElevatedPermission: true })
   @CrossOriginResource()
   @Endpoint({
     summary: 'View asset thumbnail',
@@ -154,7 +154,7 @@ export class AssetMediaController {
 
   @Get(':id/video/playback')
   @FileResponse()
-  @Authenticated({ permission: Permission.AssetView, sharedLink: true })
+  @Authenticated({ permission: Permission.AssetView, sharedLink: true, inheritElevatedPermission: true })
   @CrossOriginResource()
   @Endpoint({
     summary: 'Play asset video',

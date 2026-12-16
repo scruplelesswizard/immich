@@ -1,3 +1,4 @@
+import { UnauthorizedException } from '@nestjs/common';
 import request from 'supertest';
 import { AssetMediaController } from 'src/controllers/asset-media.controller.js';
 import { AssetMediaStatus } from 'src/dtos/asset-media-response.dto.js';
@@ -42,6 +43,28 @@ describe(AssetMediaController.name, () => {
     service.uploadAsset.mockResolvedValue({ status: AssetMediaStatus.DUPLICATE, id: factory.uuid() });
 
     ctx.reset();
+  });
+
+  describe('elevated permission inheritance', () => {
+    it.each(['thumbnail', 'original', 'video/playback'])('should be allowed on GET /assets/:id/%s', async (path) => {
+      ctx.authenticate.mockRejectedValueOnce(new UnauthorizedException());
+
+      await request(ctx.getHttpServer()).get(`/assets/${factory.uuid()}/${path}`);
+
+      expect(ctx.authenticate).toHaveBeenCalledWith(
+        expect.objectContaining({ metadata: expect.objectContaining({ inheritElevatedPermission: true }) }),
+      );
+    });
+
+    it('should not be allowed on POST /assets/bulk-upload-check', async () => {
+      ctx.authenticate.mockRejectedValueOnce(new UnauthorizedException());
+
+      await request(ctx.getHttpServer()).post('/assets/bulk-upload-check');
+
+      expect(ctx.authenticate).toHaveBeenCalledWith(
+        expect.objectContaining({ metadata: expect.objectContaining({ inheritElevatedPermission: undefined }) }),
+      );
+    });
   });
 
   describe('POST /assets', () => {

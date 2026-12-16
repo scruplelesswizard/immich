@@ -17,10 +17,20 @@ import { getUserAgentDetails } from 'src/utils/request.js';
 
 type AdminRoute = { admin?: true };
 type SharedLinkRoute = { sharedLink?: true };
-type AuthorizedRoute = { permission?: Permission | false; public?: never; setup?: never } & (
-  AdminRoute | SharedLinkRoute
-);
-type PublicRoute = { public: true; setup?: true; permission?: never; admin?: never; sharedLink?: never };
+type AuthorizedRoute = {
+  permission?: Permission | false;
+  inheritElevatedPermission?: true;
+  public?: never;
+  setup?: never;
+} & (AdminRoute | SharedLinkRoute);
+type PublicRoute = {
+  public: true;
+  setup?: true;
+  permission?: never;
+  inheritElevatedPermission?: never;
+  admin?: never;
+  sharedLink?: never;
+};
 export type AuthenticatedOptions = AuthorizedRoute | PublicRoute;
 
 type ReflectorTarget = Parameters<Reflector['get']>[1];
@@ -110,13 +120,20 @@ export class AuthGuard implements CanActivate {
       return true;
     }
 
-    const { admin: adminRoute, sharedLink: sharedLinkRoute, permission } = options;
+    const { admin: adminRoute, sharedLink: sharedLinkRoute, permission, inheritElevatedPermission } = options;
     const request = context.switchToHttp().getRequest<AuthRequest>();
 
     request.user = await this.authService.authenticate({
       headers: request.headers,
       queryParams: request.query as Record<string, string>,
-      metadata: { adminRoute, sharedLinkRoute, permission, uri: request.path, method: request.method },
+      metadata: {
+        adminRoute,
+        sharedLinkRoute,
+        permission,
+        inheritElevatedPermission,
+        uri: request.path,
+        method: request.method,
+      },
     });
 
     return true;

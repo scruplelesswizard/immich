@@ -22,6 +22,7 @@ where
 -- SessionRepository.getByToken
 select
   "session"."id",
+  "session"."parentId",
   "session"."updatedAt",
   "session"."pinExpiresAt",
   "session"."appVersion",
