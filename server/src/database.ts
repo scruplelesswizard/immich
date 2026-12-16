@@ -421,7 +421,7 @@ export const columns = {
   ],
   authUser: ['user.id', 'user.name', 'user.email', 'user.isAdmin', 'user.quotaUsageInBytes', 'user.quotaSizeInBytes'],
   authApiKey: ['api_key.id', 'api_key.permissions'],
-  authSession: ['session.id', 'session.updatedAt', 'session.pinExpiresAt', 'session.appVersion'],
+  authSession: ['session.id', 'session.parentId', 'session.updatedAt', 'session.pinExpiresAt', 'session.appVersion'],
   user: userColumns,
   user2: user2Columns,
   userPrefix: [
