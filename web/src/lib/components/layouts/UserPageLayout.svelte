@@ -107,7 +107,6 @@
               </HStack>
             </div>
 
-
             <ContextMenuButton aria-label={$t('open')} items={actions} class="md:hidden" />
           {/if}
         </div>

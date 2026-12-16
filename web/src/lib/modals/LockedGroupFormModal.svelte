@@ -1,9 +1,9 @@
 <script lang="ts">
+  import { handleCreateLockedGroup, handleUpdateLockedGroup } from '#lib/services/locked-group.service.ts';
   import type { LockedGroupResponseDto } from '@immich/sdk';
   import { Field, FormModal, Input } from '@immich/ui';
   import { mdiFolderLockOutline } from '@mdi/js';
   import { t } from 'svelte-i18n';
-  import { handleCreateLockedGroup, handleUpdateLockedGroup } from '#lib/services/locked-group.service.ts';
 
   type Props = {
     group?: LockedGroupResponseDto;

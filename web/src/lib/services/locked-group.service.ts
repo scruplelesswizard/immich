@@ -1,6 +1,11 @@
+import { lockedGroupManager } from '#lib/managers/locked-group-manager.svelte.ts';
+import LockedGroupFormModal from '#lib/modals/LockedGroupFormModal.svelte';
+import LockedGroupPickerModal from '#lib/modals/LockedGroupPickerModal.svelte';
+import { handleError } from '#lib/utils/handle-error.ts';
+import { getFormatter } from '#lib/utils/i18n.ts';
 import {
-  addAssetsToLockedGroup,
   BulkIdErrorReason,
+  addAssetsToLockedGroup,
   createLockedGroup,
   deleteLockedGroup,
   removeAssetsFromLockedGroup,
@@ -10,11 +15,6 @@ import {
 import { modalManager, toastManager, type ActionItem } from '@immich/ui';
 import { mdiPencilOutline, mdiTrashCanOutline } from '@mdi/js';
 import type { MessageFormatter } from 'svelte-i18n';
-import { lockedGroupManager } from '#lib/managers/locked-group-manager.svelte.ts';
-import LockedGroupFormModal from '#lib/modals/LockedGroupFormModal.svelte';
-import LockedGroupPickerModal from '#lib/modals/LockedGroupPickerModal.svelte';
-import { handleError } from '#lib/utils/handle-error.ts';
-import { getFormatter } from '#lib/utils/i18n.ts';
 
 export const handleCreateLockedGroup = async (name: string) => {
   const $t = await getFormatter();
@@ -39,7 +39,7 @@ export const handleUpdateLockedGroup = async (id: string, name: string) => {
 };
 
 export const handleAddAssetsToLockedGroup = async (assetIds: string[]) => {
-  const group = await modalManager.show(LockedGroupPickerModal, {});
+  const group = (await modalManager.show(LockedGroupPickerModal, {})) as LockedGroupResponseDto | undefined;
   if (!group) {
     return false;
   }

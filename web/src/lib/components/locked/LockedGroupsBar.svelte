@@ -1,6 +1,6 @@
 <script lang="ts">
-  import LockedGroupFormModal from '#lib/modals/LockedGroupFormModal.svelte';
   import { lockedGroupManager } from '#lib/managers/locked-group-manager.svelte.ts';
+  import LockedGroupFormModal from '#lib/modals/LockedGroupFormModal.svelte';
   import { Route } from '#lib/route.ts';
   import { Button, Text, modalManager } from '@immich/ui';
   import { mdiFolderLockOutline, mdiPlus } from '@mdi/js';

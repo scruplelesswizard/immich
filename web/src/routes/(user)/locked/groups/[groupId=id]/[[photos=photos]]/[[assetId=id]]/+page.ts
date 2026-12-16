@@ -1,8 +1,8 @@
-import { getAuthStatus } from '@immich/sdk';
-import { redirect } from '@sveltejs/kit';
 import { lockedGroupManager } from '#lib/managers/locked-group-manager.svelte.ts';
 import { Route } from '#lib/route.ts';
 import { authenticate } from '#lib/utils/auth.ts';
+import { getAuthStatus } from '@immich/sdk';
+import { redirect } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 
 export const load = (async ({ params, url }) => {

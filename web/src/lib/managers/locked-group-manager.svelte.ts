@@ -1,5 +1,5 @@
-import { getLockedGroups, type LockedGroupResponseDto } from '@immich/sdk';
 import { PersistedLocalStorage } from '#lib/utils/persisted.ts';
+import { getLockedGroups, type LockedGroupResponseDto } from '@immich/sdk';
 
 class LockedGroupManager {
   groups = $state<LockedGroupResponseDto[]>([]);
